@@ -29,7 +29,7 @@ class Encodage(tableCodage: Map[Char, String]){
             case ('\r', code) => s"\\r:$code"
             case (char, code) => s"$char:$code"
         }.mkString(" ")
-        
+
         ecrire.println(symboles)
         ecrire.println(s"DATA: $message")
         ecrire.close()

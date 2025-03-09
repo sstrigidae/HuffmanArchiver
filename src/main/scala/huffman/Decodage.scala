@@ -8,7 +8,7 @@ import java.io._
 //et l'affiche dans le terminal ou alors dans un fichier txt
 
 class Decodage(fichier: String){
-    
+
     private var tableCodage: Map[String, Char] = Map()
     private var message: String = ""
 
@@ -24,9 +24,9 @@ class Decodage(fichier: String){
 
         // extraire les symboles
         val symbole = lignes.find(_.startsWith("SYMBOLS:")).getOrElse("")
-        val symbolPattern = """(\S+):([01]+)""".r 
+        val symbolPattern = """(\S+):([01]+)""".r
 
-        symbolPattern.findAllMatchIn(symbole.stripPrefix("SYMBOLS:").trim).foreach { m => 
+        symbolPattern.findAllMatchIn(symbole.stripPrefix("SYMBOLS:").trim).foreach { m =>
             val char = m.group(1) match {
                 case "\\n" => '\n'   // retour à la ligne
                 case "\\t" => '\t'   // tabulation

@@ -48,7 +48,7 @@ class ArbreCodage(fichier: String) {
 
   // Générer le code Huffman
   def genererCode(node: HuffmanNode, prefix: String = ""): Map[Char, String] = node match {
-    case HuffmanLeaf(char, _) => 
+    case HuffmanLeaf(char, _) =>
       Map(char -> prefix)
     case HuffmanInternal(left, right, _) =>
       genererCode(left, prefix + "0") ++ genererCode(right, prefix + "1")

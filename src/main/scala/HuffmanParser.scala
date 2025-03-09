@@ -25,13 +25,13 @@ object HuffmanParser {
 
       val symbolMap = symbolPattern.findAllMatchIn(symbolLine.stripPrefix("SYMBOLS:").trim)
         .map { m =>
-          val symbol = 
+          val symbol =
             if (m.group(1) != null) {
               // Handle quoted symbols like ' ' and '\n'
               m.group(1) match {
                 case "\\n" => '\n' // Convert the escaped newline correctly
                 case " "  => ' '  // Preserve space as a character
-                case other => other.head 
+                case other => other.head
               }
             } else {
               // Handle normal single characters (e.g., r, e, s)
@@ -46,8 +46,8 @@ object HuffmanParser {
       println("Symbol Frequencies:")
       symbolMap.foreach { case (symbol, code) =>
         val displaySymbol = symbol match {
-          case ' '  => "' '"   
-          case '\n' => "'\\n'" 
+          case ' '  => "' '"
+          case '\n' => "'\\n'"
           case _    => symbol.toString
         }
         println(s"$displaySymbol -> $code")
