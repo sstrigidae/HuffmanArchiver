@@ -9,66 +9,73 @@ import java.io._
 
 class Decodage(fichier: String){
 
-    private var tableCodage: Map[String, Char] = Map()
+    private var tableCodage: Map[String, Byte] = Map()
     private var message: String = ""
 
     // lire un fichier .huf et récupérer les symboles ainsi que leur code
     def lireFichier(): Unit = {
-        val source = Source.fromFile(fichier)
-        val lignes = source.getLines().toList
-        source.close()
+        val lecteur = Source.fromFile(fichier).getLines()
 
-        if(lignes.head != "HUF"){
-            throw new IllegalArgumentException("Le fichier .huf n'a pas un format valide")
+        if (lecteur.next() != "HUF") {
+            throw new IllegalArgumentException("Fichier .huf invalide")
         }
 
         // extraire les symboles
-        val symbole = lignes.find(_.startsWith("SYMBOLS:")).getOrElse("")
-        val symbolPattern = """(\S+):([01]+)""".r
-
-        symbolPattern.findAllMatchIn(symbole.stripPrefix("SYMBOLS:").trim).foreach { m =>
-            val char = m.group(1) match {
-                case "\\n" => '\n'   // retour à la ligne
-                case "\\t" => '\t'   // tabulation
-                case "\\r" => '\r'   // retour chariot
-                case "\\s"  => ' '     // espace
-                case autre => autre.head
+        val ligneSymboles = lecteur.next().stripPrefix("SYMBOLS: ")
+        tableCodage = ligneSymboles.split(" ").map { entree =>
+            val parts = entree.split(":")
+            if (parts.length == 2) {
+                val actualChar = parts(0) match {
+                    case "\\n" => '\n'.toByte
+                    case "\\s" => ' '.toByte
+                    case "\\t" => '\t'.toByte
+                    case "\\r" => '\r'.toByte
+                    case _     => parts(0).head.toByte
+                }
+                parts(1) -> actualChar
+            } else {
+                throw new IllegalArgumentException(s"Format incorrect pour le symbole: $entree")
             }
-            val code = m.group(2)
-            tableCodage += (code -> char)
-        }
+        }.toMap
 
-        val data = lignes.find(_.startsWith("DATA:")).getOrElse("")
-        message = data.stripPrefix("DATA:").trim
+        // extraire les données
+        message = lecteur.next().stripPrefix("DATA: ")
     }
 
     // Décoder le message
-    def decoderMessage(): String = {
+    def decoderMessage(): Array[Byte] = {
+        val messageDecode = mutable.ArrayBuffer[Byte]()
         var code = ""
-        val messageDecode = mutable.StringBuilder()
         for(bit <- message){
             code += bit
             tableCodage.get(code) match {
-                case Some(char) =>
-                    messageDecode += char  // ajouter le caractère décodé
+                case Some(byte) =>
+                    messageDecode += byte  // ajouter le caractère décodé
                     code = ""
                 case None => // le code n'a pas été trouvé
             }
         }
-        messageDecode.toString()
+        messageDecode.toArray
     }
 
     // sauvegarder le message dans un fichier txt
-    def sauvegarderMessage(nomFichier: String, message: String): Unit = {
-        val ecrire = new PrintWriter(new File(nomFichier))
-        ecrire.write(message)
+    def sauvegarderMessage(nomFichier: String, data: Array[Byte]): Unit = {
+        val ecrire = new FileOutputStream(nomFichier)
+        ecrire.write(data)
         ecrire.close()
     }
 
-    def executer(): Unit = {
+    def executer(originalIndex: Int): Unit = {
         lireFichier()
+        
+        // Step 1: Huffman Decoding
         val messageDecodé = decoderMessage()
-        println(s"Message décodé : \n$messageDecodé")
-        sauvegarderMessage("src/test/huf/message_decode.txt", messageDecodé)
+        val decodedString = new String(messageDecodé, "UTF-8")
+        
+        // Step 2: Apply BWT Reversal
+        val finalDecodedMessage = BWT.decode(decodedString, originalIndex)
+
+        // Step 3: Save the fully decoded message
+        sauvegarderMessage("src/test/huf/message_decode.txt", finalDecodedMessage.getBytes("UTF-8"))
     }
 }
