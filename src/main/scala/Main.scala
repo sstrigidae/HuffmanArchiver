@@ -1,5 +1,5 @@
 import huffman.{ArbreCodage, Encodage, Decodage, BWT}
-import huffman.{EncodageByte, DecodageByte}
+import huffman_byte.{EncodageByte, DecodageByte, ArbreCodageByte}
 
 object Main {
   def main(args: Array[String]): Unit = {
@@ -7,25 +7,25 @@ object Main {
     val arbre = new ArbreCodage("src/test/huf/txt.txt")
     arbre.executer()
 
-    // encode le message en utilisant l'arbre de huffmann
-    val (bwtEncodedMessage, originalIndex) = BWT.encode(new String(arbre.getFileData))
-
-    val encodage = new Encodage(arbre.getTable)
-    val messageEncode = encodage.messageEncode(bwtEncodedMessage.getBytes)
+    // encode le message en utilisant l'arbre de huufmann
+    val table = new Encodage(arbre.getTable)
+    val (bwtEncodedMessage, originalIndex) = BWT.encode(arbre.getMessage)
+    val messageEncode = table.messageEncode(bwtEncodedMessage)
 
     // ecrit dans un fichier .huf
     val fileName = "src/test/huf/test2.huf"
-    encodage.fichierHuf(fileName, messageEncode)
+    table.fichierHuf(fileName, messageEncode)
 
     println(s"Message encodé : $messageEncode")
 
-    val decodage = new Decodage(fileName)
-    decodage.executer(originalIndex) // Pass the BWT original index
+    HuffmanParser.parseHuffmanFile(fileName) // Call the parser
+
+    val decode = new Decodage(fileName)
+    decode.executer()
 
     // decode BWT après Huffman decoding
-    val decodedMessage = new String(decodage.decoderMessage())
+    val decodedMessage = decode.decoderMessage()
     val bwtDecodedMessage = BWT.decode(decodedMessage, originalIndex)
-
     println(s"Message décodé après BWT : \n$bwtDecodedMessage")
 
 
@@ -33,7 +33,7 @@ object Main {
 
     // Image
     // creation de l'abre
-    val arbre1 = new ArbreCodage("src/test/huf/image_test.png")
+    val arbre1 = new ArbreCodageByte("src/test/huf/image_test.png")
     arbre1.executer()
 
     // // encode le message en utilisant l'arbre de huffmann
@@ -45,8 +45,6 @@ object Main {
     // ecrit dans un fichier .huf
     val fileName1 = "src/test/huf/test3.huf"
     encodage1.fichierHuf(fileName1, messageEncode1, "src/test/huf/image_test.png")
-
-    println(s"Message encodé : $messageEncode1")
 
     val decodage1 = new DecodageByte(fileName1)
     decodage1.executer() // Pass the BWT original index

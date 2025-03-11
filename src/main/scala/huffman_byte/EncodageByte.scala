@@ -1,4 +1,4 @@
-package huffman
+package huffman_byte
 
 import huffman.HuffmanNode
 import java.io._

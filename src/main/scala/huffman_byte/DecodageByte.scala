@@ -1,4 +1,4 @@
-package huffman
+package huffman_byte
 
 import scala.io.Source
 import scala.collection.mutable
