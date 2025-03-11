@@ -1,5 +1,2 @@
-[0m[[0m[31merror[0m] [0m[0m[31m[31m-- Error: /home/rohan/Documents/S6/programmation-fonctionnelle-ul/archiver-scala/src/main/scala/huffman/ArbreCodage.scala:66:14 [0m[0m[0m
-[0m[[0m[31merror[0m] [0m[0m[31m66 |[0m      [33mcase[0m ([31m'\s'[0m, code) => [31ms"\\s:[0m$code[31m"[0m[0m
-[0m[[0m[31merror[0m] [0m[0m[31m[31m   |[0m              ^[0m[0m
-[0m[[0m[31merror[0m] [0m[0m[31m   |[0m              invalid escape character[0m
-[0m[[0m[31merror[0m] [0m[0mone error found[0m
+[0m[[0m[33mwarn[0m] [0m[0mthere was 1 deprecation warning; re-run with -deprecation for details[0m
+[0m[[0m[33mwarn[0m] [0m[0mone warning found[0m
