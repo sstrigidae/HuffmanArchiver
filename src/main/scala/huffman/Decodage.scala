@@ -65,10 +65,11 @@ class Decodage(fichier: String){
         ecrire.close()
     }
 
-    def executer(): Unit = {
+    def executer(originalIndex: Int): Unit = {
         lireFichier()
         val messageDecodé = decoderMessage()
-        println(s"Message décodé : \n$messageDecodé")
-        sauvegarderMessage("src/test/huf/message_decode.txt", messageDecodé)
+        val decodedString = messageDecodé
+        val finalDecodedMessage = BWT.decode(decodedString, originalIndex)
+        sauvegarderMessage("src/test/huf/message_decode.txt", new String(finalDecodedMessage.getBytes("UTF-8"), "UTF-8"))
     }
 }

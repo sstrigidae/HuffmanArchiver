@@ -21,7 +21,7 @@ object Main {
     HuffmanParser.parseHuffmanFile(fileName) // Call the parser
 
     val decode = new Decodage(fileName)
-    decode.executer()
+    decode.executer(originalIndex)
 
     // decode BWT après Huffman decoding
     val decodedMessage = decode.decoderMessage()
